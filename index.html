@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto" />
+    <meta charset="UTF-8" />
+    <script src="./src/index.ts" type="module" async></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+      :root {
+        --bg-deep: #090d16;
+        --bg-base: #0e1422;
+        --surface: #131b2d;
+        --surface-elevated: #1a2440;
+        --surface-hover: #253152;
+        --accent-cyan: #7ad3ff;
+        --accent-violet: #a07cff;
+        --accent-amber: #ffcc70;
+        --text-primary: #f3f7ff;
+        --text-secondary: #bfd0ec;
+        --text-muted: #93a9cb;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+        --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+        --radius: 18px;
+        --radius-lg: 32px;
+        --glass-blur: 20px;
+        --accent: #1d242b;
+        --accent-soft: #3d4a56;
+        --accent-glow: rgba(29, 36, 43, 0.2);
+        --surface: rgba(11, 17, 30, 0.76);
+        --surface-strong: rgba(6, 10, 20, 0.88);
+        --text-main: rgba(245, 248, 255, 0.96);
+        --text-soft: rgba(186, 202, 228, 0.78);
+        --text-muted: rgba(135, 152, 180, 0.68);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        font-family: "Inter", "SF Pro Display", "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #fafafa;
+        color: #1d242b;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: safe center;
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+          max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        background:
+          radial-gradient(circle at 22% 18%, rgba(29, 36, 43, 0.06), transparent 30%),
+          radial-gradient(circle at 78% 22%, rgba(29, 36, 43, 0.04), transparent 24%),
+          linear-gradient(145deg, #fafafa 0%, #f0f0f0 46%, #e8e8e8 100%);
+      }
+
+      .splash::before {
+        content: "";
+        position: absolute;
+        inset: -12%;
+        background:
+          radial-gradient(circle at 24% 24%, rgba(37, 99, 235, 0.18), transparent 24%),
+          radial-gradient(circle at 74% 18%, rgba(59, 130, 246, 0.1), transparent 18%),
+          radial-gradient(circle at 58% 80%, rgba(148, 163, 184, 0.1), transparent 28%);
+        filter: blur(38px);
+        opacity: 0.72;
+        animation: auroraDrift 18s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      .splash::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(96, 165, 250, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(96, 165, 250, 0.05) 1px, transparent 1px);
+        background-size: 68px 68px;
+        mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 24%, transparent 86%);
+        -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 24%, transparent 86%);
+        opacity: 0.16;
+        animation: gridDrift 22s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes auroraDrift {
+        0%,
+        100% {
+          transform: translate3d(-1.5%, 0, 0) scale(1);
+        }
+
+        50% {
+          transform: translate3d(2%, -2%, 0) scale(1.06);
+        }
+      }
+
+      @keyframes gridDrift {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+
+        100% {
+          transform: translate3d(68px, 68px, 0);
+        }
+      }
+
+      .splash-box {
+        width: min(440px, calc(100vw - 20px));
+        max-width: 100%;
+        flex-shrink: 0;
+        margin: auto;
+        padding: clamp(20px, 5vw, 42px) clamp(14px, 4vw, 34px) clamp(18px, 4vw, 36px);
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(16px, 4.5vw, 24px);
+        text-align: center;
+        background: #ffffff;
+        backdrop-filter: blur(var(--glass-blur)) saturate(138%);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(138%);
+        border: 1px solid transparent;
+        border-radius: var(--radius-lg);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(29, 36, 43, 0.08);
+        overflow: visible;
+        animation:
+          cardIn 0.75s var(--ease-spring) forwards,
+          splashFloat 5.2s ease-in-out 0.85s infinite;
+      }
+
+      .splash-box::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-lg);
+        background:
+          linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 22%, transparent 48%),
+          radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 34%);
+        opacity: 0.88;
+        pointer-events: none;
+      }
+
+      .splash-box::after {
+        content: "";
+        position: absolute;
+        top: -54px;
+        right: -28px;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(37, 99, 235, 0.05) 40%, transparent 72%);
+        filter: blur(14px);
+        opacity: 0.8;
+        pointer-events: none;
+      }
+
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.97);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes splashFloat {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+
+        50% {
+          translate: 0 -4px;
+        }
+      }
+
+      .splash-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+      }
+
+      .logo-orb {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: auto;
+        height: auto;
+      }
+
+      .logo-orb::before {
+        content: none;
+      }
+
+      .logo-orb::after {
+        content: none;
+      }
+
+      .splash-logo img {
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        position: relative;
+        z-index: 1;
+        transform: none;
+        filter: drop-shadow(0 0 16px rgba(96, 165, 250, 0.42));
+      }
+
+      .brand-lockup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 100%;
+        text-align: center;
+      }
+
+      .brand-label {
+        width: 100%;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.46em;
+        text-transform: uppercase;
+        color: rgba(29, 36, 43, 0.5);
+        text-align: center;
+      }
+
+      .typing-shell {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        width: 100%;
+        text-align: center;
+      }
+
+      .typed-app-name {
+        display: inline-block;
+        min-width: 5.5ch;
+        padding-inline: 0.06em;
+        overflow: visible;
+        text-align: center;
+        font-size: clamp(2.35rem, 7vw, 3.25rem);
+        font-weight: 700;
+        letter-spacing: -0.08em;
+        line-height: 1.04;
+        color: #1d242b;
+        text-shadow: none;
+      }
+
+      .typed-app-name.is-complete {
+        color: transparent;
+        background: linear-gradient(90deg, #1d242b 0%, #3d4a56 50%, #1d242b 100%);
+        background-size: 200% 100%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        animation:
+          titleGlow 4.5s ease-in-out infinite,
+          titleShimmer 6.5s linear infinite;
+        filter: none;
+      }
+
+      .typing-cursor {
+        width: 2px;
+        height: 1.1em;
+        margin-left: 10px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(219, 234, 254, 0.96), rgba(59, 130, 246, 0.76));
+        box-shadow: 0 0 18px rgba(59, 130, 246, 0.62);
+        animation: blink 1.05s ease-in-out infinite;
+      }
+
+      .typed-app-name.is-complete + .typing-cursor {
+        opacity: 0;
+        animation: none;
+      }
+
+      @keyframes titleGlow {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 16px rgba(59, 130, 246, 0.32));
+        }
+
+        50% {
+          filter: drop-shadow(0 0 22px rgba(96, 165, 250, 0.46));
+        }
+      }
+
+      @keyframes titleShimmer {
+        0% {
+          background-position: 0% 50%;
+        }
+
+        100% {
+          background-position: 200% 50%;
+        }
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+
+        50% {
+          opacity: 0.2;
+        }
+      }
+
+      .ready-state .route-preview {
+        --walk-w: clamp(30px, 10vw + 8px, 44px);
+        --walk-h: calc(var(--walk-w) * 58 / 44);
+        --track-h: clamp(40px, 11.5vw + 4px, 52px);
+        width: 100%;
+        max-width: min(320px, 100%);
+        margin: 0;
+        padding-top: clamp(10px, 3.2vw + 4px, 22px);
+        padding-bottom: clamp(4px, 1.5vw, 10px);
+        position: relative;
+        z-index: 1;
+        overflow: visible;
+        pointer-events: none;
+        opacity: 1;
+        flex-shrink: 0;
+        box-sizing: border-box;
+      }
+
+      .route-preview-track {
+        position: relative;
+        width: 100%;
+        height: var(--track-h);
+        flex-shrink: 0;
+      }
+
+      .route-stage {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .route-stage .route-arrow-glyph {
+        font-size: clamp(7.5px, 2.4vw + 3px, 12px);
+      }
+
+      .route-stage .route-arrow-glyph-dim {
+        font-size: clamp(6.5px, 2vw + 3px, 10.5px);
+      }
+
+      @media (max-width: 380px) {
+        .route-stage .route-arrow-glyph {
+          letter-spacing: 0.55em;
+        }
+
+        .route-stage .route-arrow-glyph-dim {
+          letter-spacing: 0.65em;
+        }
+      }
+
+      /* Walker moves on the compositor (CSS transform), not SVG SMIL — smooth, no startup lag. */
+      .walker-overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: visible;
+      }
+
+      .walker-rail {
+        position: absolute;
+        left: clamp(4px, 1.8vw + 2px, 7%);
+        right: clamp(4px, 1.8vw + 2px, 7%);
+        bottom: clamp(4px, 1.5vw, 9px);
+        height: calc(var(--walk-h) + clamp(2px, 0.8vw, 6px));
+        min-height: 0;
+        overflow: visible;
+      }
+
+      .walker-slide {
+        width: 100%;
+        height: 100%;
+        animation: walkerGlide 6.5s linear infinite;
+        will-change: transform;
+        transform: translate3d(0, 0, 0);
+        backface-visibility: hidden;
+      }
+
+      @keyframes walkerGlide {
+        from {
+          transform: translate3d(0, 0, 0);
+        }
+
+        to {
+          transform: translate3d(calc(100% - var(--walk-w, 44px)), 0, 0);
+        }
+      }
+
+      .walker-figure {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: var(--walk-w);
+        height: var(--walk-h);
+        transform: translateZ(0);
+        filter: drop-shadow(0 0 clamp(6px, 2vw, 12px) rgba(56, 189, 248, 0.38));
+      }
+
+      .walker-canvas .walker-stridel {
+        transform-origin: 0 0;
+        animation: strideLeft 0.45s ease-in-out infinite;
+      }
+
+      .walker-canvas .walker-strider {
+        transform-origin: 0 0;
+        animation: strideRight 0.45s ease-in-out infinite;
+        animation-delay: 0.225s;
+      }
+
+      @keyframes strideLeft {
+        0%,
+        100% {
+          transform: rotate(-22deg);
+        }
+
+        50% {
+          transform: rotate(20deg);
+        }
+      }
+
+      @keyframes strideRight {
+        0%,
+        100% {
+          transform: rotate(20deg);
+        }
+
+        50% {
+          transform: rotate(-22deg);
+        }
+      }
+
+      .route-stage .route-core {
+        stroke-dasharray: 5 13;
+        animation: routeDashFlow 2.4s linear infinite;
+      }
+
+      @keyframes routeDashFlow {
+        to {
+          stroke-dashoffset: -36;
+        }
+      }
+
+      .route-stage .route-shimmer {
+        stroke-dasharray: 28 72;
+        animation: routeShimmer 2.8s ease-in-out infinite;
+      }
+
+      @keyframes routeShimmer {
+        0% {
+          opacity: 0;
+          stroke-dashoffset: 0;
+        }
+
+        22% {
+          opacity: 0.9;
+        }
+
+        55% {
+          opacity: 0.45;
+        }
+
+        100% {
+          opacity: 0;
+          stroke-dashoffset: -100;
+        }
+      }
+
+      .loading-progress {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+        transition:
+          opacity 0.45s var(--ease-out),
+          transform 0.45s var(--ease-out);
+      }
+
+      .loading-progress.hidden {
+        display: none;
+      }
+
+      .loading-status {
+        min-height: 18px;
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: rgba(29, 36, 43, 0.55);
+        text-align: center;
+        transition: opacity 0.2s var(--ease-in-out);
+      }
+
+      .loading-status.updated {
+        animation: statusFlash 0.38s var(--ease-out);
+      }
+
+      .loading-caption {
+        margin: 0;
+        font-size: clamp(12px, 3.2vw, 14px);
+        line-height: 1.55;
+        color: rgba(29, 36, 43, 0.5);
+        text-align: center;
+        max-width: min(28ch, 100%);
+        padding-inline: 2px;
+      }
+
+      @keyframes statusFlash {
+        0% {
+          opacity: 0.35;
+          transform: translateY(4px);
+        }
+
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .ready-state {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        gap: 4px;
+        margin-top: -10px;
+      }
+
+      .ready-state.show {
+        display: flex;
+        opacity: 1;
+        animation: readyIn 0.36s var(--ease-spring) forwards;
+      }
+
+      /* Keep fully visible from first frame so the route walker SVG runs & shows immediately. */
+      @keyframes readyIn {
+        from {
+          opacity: 1;
+          transform: translateY(8px) scale(0.995);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .ready-icon {
+        width: clamp(48px, 11vw, 60px);
+        height: clamp(48px, 11vw, 60px);
+        margin: 0;
+        flex-shrink: 0;
+        filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.24));
+      }
+
+      .ready-icon circle {
+        fill: none;
+        stroke: var(--accent-soft);
+        stroke-width: 2.4;
+        stroke-dasharray: 63;
+        stroke-dashoffset: 63;
+        animation: drawCircle 0.52s var(--ease-out) forwards;
+      }
+
+      .ready-icon path {
+        fill: none;
+        stroke: var(--accent-soft);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 20;
+        stroke-dashoffset: 20;
+        animation: drawCheck 0.35s var(--ease-out) 0.3s forwards;
+      }
+
+      @keyframes drawCircle {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes drawCheck {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      .ready-text {
+        margin: 0 0 clamp(12px, 3vw, 18px);
+        padding-inline: clamp(4px, 2vw, 8px);
+        font-size: clamp(15px, 3.8vw + 2px, 18px);
+        font-weight: 600;
+        color: #1d242b;
+        letter-spacing: -0.03em;
+        line-height: 1.25;
+        max-width: min(24ch, calc(100% - 8px));
+      }
+
+      #launchButton {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+        opacity: 0 !important;
+      }
+
+      #launchButton:disabled {
+        width: 1px !important;
+        min-width: 0 !important;
+        height: 1px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        animation: none !important;
+        box-shadow: none !important;
+      }
+
+      #launchButton::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        border-radius: calc(var(--radius) - 1px);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 58%);
+        opacity: 0.92;
+      }
+
+      #launchButton:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow:
+          0 16px 34px rgba(37, 99, 235, 0.42),
+          0 0 26px rgba(96, 165, 250, 0.2);
+        filter: saturate(1.08);
+      }
+
+      #launchButton:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      #launchButton:disabled::before {
+        display: none;
+      }
+
+      .zcomponent-launched .splash {
+        display: none;
+      }
+
+      .zcomponent-defaultloader {
+        background:
+          radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.16), transparent 26%),
+          radial-gradient(circle at 82% 18%, rgba(148, 163, 184, 0.08), transparent 22%),
+          linear-gradient(145deg, rgba(10, 10, 10, 0.9) 0%, rgba(18, 18, 18, 0.82) 52%, rgba(33, 33, 35, 0.76) 100%) !important;
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-container {
+        position: relative;
+        min-width: 0;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: hidden;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-container::before {
+        content: none;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-title:empty,
+      .zcomponent-defaultloader #zcomponent-defaultloader-subtitle:empty {
+        display: none;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-subtitle {
+        margin-bottom: 0;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-progress {
+        position: relative;
+        width: 132px !important;
+        height: 96px !important;
+        margin: 0 auto !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-progress::before {
+        content: none;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-progress::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 42px;
+        height: 42px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef5ff' stroke-width='2.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='5.9'/%3E%3Cpath d='M15.2 15.2 19 19'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: 34px 34px;
+        filter:
+          drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22))
+          drop-shadow(0 0 18px rgba(59, 130, 246, 0.18));
+        transform: translate(-50%, -50%);
+        animation:
+          loaderInfinitySearch 3.2s cubic-bezier(0.37, 0, 0.22, 1) infinite,
+          loaderSearchGlow 3.8s ease-in-out infinite;
+      }
+
+      .zcomponent-defaultloader #zcomponent-defaultloader-progress-percentage {
+        width: 0 !important;
+        min-width: 0 !important;
+        height: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+      }
+
+      @keyframes loaderInfinitySearch {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) translate(-34px, -22px) rotate(-8deg);
+        }
+
+        12.5% {
+          transform: translate(-50%, -50%) translate(-9px, -4px) rotate(-2deg);
+        }
+
+        25% {
+          transform: translate(-50%, -50%) translate(34px, 22px) rotate(8deg);
+        }
+
+        37.5% {
+          transform: translate(-50%, -50%) translate(4px, 4px) rotate(1deg);
+        }
+
+        50% {
+          transform: translate(-50%, -50%) translate(34px, -22px) rotate(8deg);
+        }
+
+        62.5% {
+          transform: translate(-50%, -50%) translate(9px, -4px) rotate(2deg);
+        }
+
+        75% {
+          transform: translate(-50%, -50%) translate(-34px, 22px) rotate(-8deg);
+        }
+
+        87.5% {
+          transform: translate(-50%, -50%) translate(-4px, 4px) rotate(-1deg);
+        }
+      }
+
+      @keyframes loaderSearchGlow {
+        0%,
+        100% {
+          filter:
+            drop-shadow(0 10px 18px rgba(0, 0, 0, 0.22))
+            drop-shadow(0 0 18px rgba(59, 130, 246, 0.18));
+        }
+
+        50% {
+          filter:
+            drop-shadow(0 12px 22px rgba(0, 0, 0, 0.28))
+            drop-shadow(0 0 26px rgba(96, 165, 250, 0.26));
+        }
+      }
+
+      #watermark {
+        position: fixed;
+        bottom: 14px;
+        left: 14px;
+        z-index: 10000;
+        pointer-events: none;
+      }
+
+      #watermark img {
+        width: 44px;
+        opacity: 0.72;
+        filter: drop-shadow(0 0 16px rgba(59, 130, 246, 0.22));
+      }
+
+      @media (max-width: 560px) {
+        .splash {
+          padding:
+            max(18px, env(safe-area-inset-top))
+            16px
+            max(18px, env(safe-area-inset-bottom));
+        }
+
+        .splash-box {
+          width: min(440px, calc(100vw - 20px));
+          padding: clamp(18px, 4vw, 34px) clamp(14px, 4vw, 22px) clamp(16px, 4vw, 28px);
+          gap: clamp(14px, 4vw, 20px);
+          border-radius: clamp(22px, 6vw, 28px);
+        }
+
+        .splash-logo {
+          gap: 14px;
+        }
+
+        .splash-logo img {
+          width: 44px;
+          height: 44px;
+        }
+
+        .brand-lockup {
+          gap: 8px;
+        }
+
+        .brand-label {
+          font-size: 10px;
+          letter-spacing: 0.3em;
+        }
+
+        .typing-shell {
+          min-height: 48px;
+        }
+
+        .typed-app-name {
+          min-width: 5.35ch;
+          font-size: clamp(2rem, 11vw, 2.75rem);
+          letter-spacing: -0.065em;
+        }
+
+        .typing-cursor {
+          height: 1em;
+          margin-left: 8px;
+        }
+
+        .ready-state .route-preview {
+          max-width: 100%;
+          --track-h: clamp(38px, 12vw, 48px);
+        }
+
+        .loading-status {
+          font-size: 11px;
+          letter-spacing: 0.14em;
+        }
+
+        .loading-caption {
+          max-width: 26ch;
+          font-size: 13px;
+          line-height: 1.55;
+        }
+
+        .ready-text {
+          margin: 0 0 16px;
+        }
+
+        #launchButton {
+          width: 100%;
+          min-width: 0;
+          min-height: 52px;
+          padding: 15px 24px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .splash-box {
+          width: min(440px, calc(100vw - 16px));
+          padding: clamp(16px, 4.5vw, 32px) clamp(12px, 3.5vw, 20px) clamp(14px, 4vw, 26px);
+          gap: clamp(14px, 4vw, 18px);
+          border-radius: clamp(20px, 6vw, 28px);
+        }
+
+        .splash-logo {
+          gap: clamp(10px, 3vw, 14px);
+        }
+
+        .brand-label {
+          font-size: clamp(8px, 2.1vw, 9px);
+          letter-spacing: clamp(0.18em, 0.08vw + 0.16em, 0.26em);
+        }
+
+        .typed-app-name {
+          min-width: 0;
+          font-size: clamp(1.65rem, 10vw, 2.45rem);
+        }
+
+        .typing-shell {
+          min-height: clamp(40px, 11vw, 48px);
+        }
+
+        .loading-caption {
+          max-width: min(24ch, 100%);
+          font-size: clamp(12px, 3.2vw, 14px);
+        }
+
+        .ready-state {
+          gap: clamp(10px, 3vw, 14px);
+          margin-top: 0;
+        }
+
+        .ready-state .route-preview {
+          padding-top: clamp(8px, 2.8vw, 18px);
+          --track-h: clamp(36px, 11vw, 46px);
+          --walk-w: clamp(28px, 9vw + 6px, 40px);
+        }
+
+        .ready-icon {
+          width: clamp(48px, 14vw, 56px);
+          height: clamp(48px, 14vw, 56px);
+        }
+
+        .ready-text {
+          max-width: min(20ch, 100%);
+          font-size: clamp(14px, 3.6vw, 17px);
+        }
+      }
+
+      @media (max-width: 340px) {
+        .splash {
+          padding: max(8px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
+            max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+        }
+
+        .splash-box {
+          width: calc(100vw - 12px);
+          padding: 14px 10px 14px;
+          gap: 12px;
+        }
+
+        .brand-label {
+          font-size: 7.5px;
+          letter-spacing: 0.14em;
+          line-height: 1.35;
+          padding-inline: 2px;
+        }
+
+        .typed-app-name {
+          font-size: clamp(1.45rem, 9.5vw, 2rem);
+        }
+
+        .ready-state .route-preview {
+          --track-h: 36px;
+          --walk-w: clamp(26px, 8.5vw + 4px, 34px);
+          padding-top: 8px;
+          padding-bottom: 2px;
+        }
+
+        .walker-rail {
+          bottom: 3px;
+        }
+
+        #launchButton {
+          padding-inline: 16px;
+          font-size: 14px;
+          min-height: 48px;
+        }
+      }
+
+      @media (max-width: 300px) {
+        .splash-box {
+          width: calc(100vw - 8px);
+          padding: 12px 8px 12px;
+          gap: 10px;
+        }
+
+        .loading-status {
+          font-size: 10px;
+          letter-spacing: 0.1em;
+        }
+
+        .typed-app-name {
+          font-size: clamp(1.35rem, 11vw, 1.65rem);
+        }
+
+        .ready-state .route-preview {
+          --track-h: 34px;
+          --walk-w: 26px;
+        }
+
+        .ready-text {
+          font-size: 13px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .splash::before,
+        .splash::after,
+        .splash-box,
+        .typed-app-name,
+        .typing-cursor,
+        .loading-status.updated,
+        .ready-state.show,
+        .ready-icon,
+        .ready-icon circle,
+        .ready-icon path,
+        .zcomponent-defaultloader #zcomponent-defaultloader-progress::after,
+        #launchButton,
+        #launchButton:disabled,
+        .route-preview,
+        .route-stage .route-core,
+        .route-stage .route-shimmer,
+        .walker-slide,
+        .walker-canvas .walker-stridel,
+        .walker-canvas .walker-strider {
+          animation: none !important;
+          transition: none !important;
+        }
+
+        .ready-state .route-preview {
+          opacity: 1;
+          transform: none;
+        }
+
+        .walker-slide {
+          transform: translate3d(calc(50% - (var(--walk-w, 44px) / 2)), 0, 0) !important;
+        }
+
+        .walker-canvas .walker-stridel {
+          transform: rotate(-6deg) !important;
+        }
+
+        .walker-canvas .walker-strider {
+          transform: rotate(8deg) !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="watermark">
+      <img src="assets/navmelogo.png" alt="SpaceCheck XR" onerror="this.parentElement.style.display='none'" />
+    </div>
+    <div class="splash">
+      <div class="splash-box">
+        <div class="splash-logo">
+          <div class="logo-orb">
+            <img src="assets/navmelogo.png" alt="SpaceCheck XR logo" onerror="this.style.display='none'" />
+          </div>
+          <div class="brand-lockup">
+            <div class="brand-label">AR Navigation</div>
+            <div class="typing-shell" aria-live="polite">
+              <span id="typedAppName" class="typed-app-name" data-full-text="SpaceCheck XR" data-text=""></span>
+              <span class="typing-cursor" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="loading-progress" id="loadingProgress">
+          <div class="loading-status" id="loadingStatus">Initializing</div>
+          <p class="loading-caption">Calibrating a premium navigation experience with a smoother first impression.</p>
+        </div>
+
+        <div class="ready-state" id="readyState">
+          <div class="route-preview" aria-hidden="true">
+            <div class="route-preview-track">
+            <svg
+              class="route-stage"
+              viewBox="0 0 400 56"
+              preserveAspectRatio="xMidYMid meet"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient id="routeStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="rgba(59, 130, 246, 0.35)" />
+                  <stop offset="38%" stop-color="#93c5fd" />
+                  <stop offset="100%" stop-color="rgba(56, 189, 248, 0.5)" />
+                </linearGradient>
+                <linearGradient id="routeTrackSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="rgba(59, 130, 246, 0.08)" />
+                  <stop offset="45%" stop-color="rgba(147, 197, 253, 0.22)" />
+                  <stop offset="100%" stop-color="rgba(56, 189, 248, 0.1)" />
+                </linearGradient>
+                <path id="routeTrack" d="M 36 38 L 364 38" fill="none" />
+              </defs>
+
+              <rect
+                x="28"
+                y="31"
+                width="344"
+                height="14"
+                rx="7"
+                fill="rgba(8, 12, 22, 0.65)"
+                stroke="rgba(59, 130, 246, 0.18)"
+                stroke-width="1"
+              />
+              <rect
+                x="30"
+                y="33"
+                width="340"
+                height="10"
+                rx="5"
+                fill="url(#routeTrackSheen)"
+                opacity="0.85"
+              />
+
+              <use
+                href="#routeTrack"
+                stroke="rgba(37, 99, 235, 0.35)"
+                stroke-width="10"
+                stroke-linecap="round"
+                opacity="0.9"
+              />
+              <use
+                href="#routeTrack"
+                class="route-core"
+                stroke="url(#routeStrokeGrad)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <use
+                href="#routeTrack"
+                class="route-shimmer"
+                stroke="rgba(224, 242, 254, 0.95)"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                fill="none"
+                opacity="0"
+              />
+
+              <text
+                class="route-arrow-glyph"
+                fill="#a5d8ff"
+                font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+                font-weight="700"
+                letter-spacing="1.05em"
+              >
+                <textPath href="#routeTrack" startOffset="0%">
+                  ››››››››
+                  <animate
+                    attributeName="startOffset"
+                    from="0%"
+                    to="100%"
+                    dur="6.5s"
+                    repeatCount="indefinite"
+                  />
+                </textPath>
+              </text>
+              <text
+                class="route-arrow-glyph-dim"
+                font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+                font-weight="600"
+                fill="#38bdf8"
+                opacity="0.32"
+                letter-spacing="1.2em"
+              >
+                <textPath href="#routeTrack" startOffset="12%">
+                  ››››
+                  <animate
+                    attributeName="startOffset"
+                    from="0%"
+                    to="100%"
+                    dur="6.5s"
+                    repeatCount="indefinite"
+                  />
+                </textPath>
+              </text>
+            </svg>
+
+            <div class="walker-overlay">
+              <div class="walker-rail">
+                <div class="walker-slide">
+                  <div class="walker-figure">
+                    <svg
+                      class="walker-canvas"
+                      viewBox="0 0 44 58"
+                      width="100%"
+                      height="100%"
+                      overflow="visible"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <defs>
+                        <linearGradient id="walkerSilOv" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#f8fafc" />
+                          <stop offset="55%" stop-color="#e2e8f0" />
+                          <stop offset="100%" stop-color="#7dd3fc" />
+                        </linearGradient>
+                      </defs>
+                      <g transform="translate(44, 0) scale(-1, 1)">
+                        <circle
+                          cx="20"
+                          cy="9"
+                          r="7"
+                          fill="url(#walkerSilOv)"
+                          stroke="rgba(147, 197, 253, 0.42)"
+                          stroke-width="0.7"
+                        />
+                        <line
+                          x1="20"
+                          y1="16"
+                          x2="21"
+                          y2="33"
+                          stroke="rgba(248, 250, 252, 0.96)"
+                          stroke-width="3.4"
+                          stroke-linecap="round"
+                        />
+                        <path
+                          d="M 19 19.5 L 26 27.5 L 23 29.5"
+                          fill="none"
+                          stroke="rgba(248, 250, 252, 0.96)"
+                          stroke-width="3.15"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <rect
+                          x="4.2"
+                          y="12.5"
+                          width="9.2"
+                          height="15.2"
+                          rx="2.2"
+                          transform="rotate(-13 8.8 20.1)"
+                          fill="rgba(15, 23, 42, 0.92)"
+                          stroke="rgba(125, 211, 252, 0.72)"
+                          stroke-width="0.9"
+                        />
+                        <line
+                          x1="17.2"
+                          y1="17.8"
+                          x2="9.8"
+                          y2="22.8"
+                          stroke="rgba(248, 250, 252, 0.96)"
+                          stroke-width="3.15"
+                          stroke-linecap="round"
+                        />
+                        <g transform="translate(21, 33)">
+                          <g class="walker-stridel">
+                            <line
+                              x1="0"
+                              y1="0"
+                              x2="-5.5"
+                              y2="17.5"
+                              stroke="rgba(248, 250, 252, 0.96)"
+                              stroke-width="3.35"
+                              stroke-linecap="round"
+                            />
+                          </g>
+                          <g class="walker-strider">
+                            <line
+                              x1="0"
+                              y1="0"
+                              x2="8.5"
+                              y2="16.5"
+                              stroke="rgba(248, 250, 252, 0.96)"
+                              stroke-width="3.35"
+                              stroke-linecap="round"
+                            />
+                          </g>
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <svg class="ready-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M7 12 L10 15 L17 8" />
+          </svg>
+          <div class="ready-text">Ready to navigate</div>
+          <button id="launchButton" disabled>Launch</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var stageEarly = document.querySelector('.route-stage');
+          if (stageEarly) {
+            stageEarly.querySelectorAll('animate, animateMotion, animateTransform').forEach(function(el) {
+              el.remove();
+            });
+          }
+        }
+
+        var loadingStatus = document.getElementById('loadingStatus');
+        var loadingProgress = document.getElementById('loadingProgress');
+        var readyState = document.getElementById('readyState');
+        var launchButton = document.getElementById('launchButton');
+        var typedAppName = document.getElementById('typedAppName');
+        var appName = typedAppName ? typedAppName.getAttribute('data-full-text') || 'SpaceCheck XR' : 'SpaceCheck XR';
+
+        var statuses = ['Initializing', 'Loading', 'Calibrating', 'Preparing', 'Ready'];
+        var progress = 0;
+        var statusIndex = 0;
+        var duration = 4000;
+        var interval = 50;
+        var increment = 100 / (duration / interval);
+
+        if (typedAppName) {
+          typedAppName.textContent = '';
+          typedAppName.setAttribute('data-text', '');
+          appName.split('').forEach(function(_, index) {
+            setTimeout(function() {
+              var nextText = appName.slice(0, index + 1);
+              typedAppName.textContent = nextText;
+              typedAppName.setAttribute('data-text', nextText);
+              if (index === appName.length - 1) {
+                typedAppName.classList.add('is-complete');
+              }
+            }, 180 + index * 240);
+          });
+        }
+
+        var t = setInterval(function() {
+          progress += increment;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(t);
+            loadingStatus.textContent = statuses[statuses.length - 1];
+            loadingProgress.classList.add('hidden');
+            readyState.classList.add('show');
+            launchButton.disabled = false;
+            window.setTimeout(function() {
+              launchButton.click();
+            }, 480);
+            return;
+          }
+          var i = Math.min(Math.floor((progress / 100) * statuses.length), statuses.length - 1);
+          if (i !== statusIndex) {
+            statusIndex = i;
+            loadingStatus.textContent = statuses[i];
+            loadingStatus.classList.remove('updated');
+            loadingStatus.offsetHeight;
+            loadingStatus.classList.add('updated');
+          }
+        }, interval);
+
+        launchButton.addEventListener('click', function() {
+          if (launchButton.disabled) return;
+        });
+      })();
+    </script>
+  </body>
+</html>

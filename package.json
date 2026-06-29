@@ -1,0 +1,24 @@
+{
+  "name": "multiset-blank",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@zappar/zappar": "^4.3.0",
+    "@zcomponent/core": "1.x",
+    "@zcomponent/html": "1.x",
+    "@zcomponent/three": "1.x",
+    "@zcomponent/three-multiset": "1.x",
+    "@zcomponent/three-navigation": "1.1.0",
+    "@zcomponent/zappar-three": "4.x",
+    "three": "0.150.1"
+  },
+  "devDependencies": {
+    "@types/three": "0.150.1",
+    "typescript": "4.8.4"
+  }
+}

@@ -1,0 +1,9 @@
+{
+	"settings": {
+		"imageOptimization": {
+			"losslessForNormalMap": true,
+			"maxResolution": 500
+		}
+	},
+	"type": "gltf"
+}

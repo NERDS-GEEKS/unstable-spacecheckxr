@@ -1,0 +1,120 @@
+<!-- <body> -->
+
+<!-- ═══════════════════════════════════════════════════════════════════════════════
+     FLOATING SEARCH BUTTON - Always Visible
+     ═══════════════════════════════════════════════════════════════════════════════ -->
+<!-- Search FAB - bottom right -->
+<button id="nav-search-fab" class="nav-search-fab" aria-label="Open Search">
+  <span class="search-fab-icon-shell" aria-hidden="true">
+    <svg class="search-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8" />
+      <path d="M21 21l-4.35-4.35" />
+    </svg>
+  </span>
+  <span class="search-fab-label">Search</span>
+  <span class="search-fab-brand" aria-hidden="true">
+    <img class="search-fab-brandmark" src="/assets/Space_Check_XR_-removebg-preview.png" alt="" onerror="this.parentElement.style.display='none'" />
+  </span>
+</button>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════════
+     MAIN SPATIAL APP PANEL - Hidden by Default
+     ═══════════════════════════════════════════════════════════════════════════════ -->
+<div id="spatial-app" class="spatial-app-panel hidden">
+  <!-- Close Button -->
+  <button id="close-spatial-app" class="close-btn" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+      stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  </button>
+
+  <!-- App Identity Removed -->
+
+  <!-- Mode Selector Removed -->
+
+  <!-- Main Content Container -->
+  <div class="main-content-area">
+
+    <div id="people-content" class="mode-content hidden">
+      <div class="floating-glass-panel animate-float-in">
+        <div id="location-sharing-toggle" class="sharing-toggle-row">
+          <div class="sharing-toggle-info">
+            <div class="sharing-icon-wrapper neon-blue-glow">
+              <svg class="sharing-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <div class="sharing-text-group">
+              <h4 class="sharing-label">Share My Location</h4>
+              <p class="sharing-subtitle" id="sharing-status-text">Off - Others can't see you</p>
+            </div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="location-share-toggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="incoming-requests-section" class="requests-section hidden">
+          <div class="section-header">
+            <h4 class="section-title">Incoming Requests</h4>
+            <span id="request-count" class="request-badge">0</span>
+          </div>
+          <div id="incoming-requests-list" class="requests-list"></div>
+        </div>
+        <div id="connected-user-section" class="connected-section hidden">
+          <div class="section-header"><h4 class="section-title">Connected To</h4></div>
+          <div id="connected-user-card" class="connected-card"></div>
+        </div>
+        <div id="people-list-section" class="people-list-section">
+          <div class="section-header header-with-refresh">
+            <h4 class="section-title">People Nearby</h4>
+            <button class="refresh-btn" id="refresh-people" title="Refresh People"></button>
+          </div>
+          <div id="people-cards" class="people-cards-container">
+            <div class="empty-state"><p>Enable location sharing to see people nearby</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="explore-content" class="mode-content">
+      <div class="floating-glass-panel animate-float-in">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <div class="explore-search-container" style="flex: 1; margin-bottom: 0;">
+            <input type="text" id="explore-search-input" class="explore-search-input" placeholder="Search rooms...">
+          </div>
+          <button class="refresh-btn" id="refresh-explore" title="Refresh Explore" style="width: 42px; height: 42px;"></button>
+        </div>
+        <div id="category-chips" class="category-chips-container"></div>
+        <div id="offer-filter" class="offer-filter-section" style="display: none !important;"></div>
+        <div id="shop-cards-container" class="shop-cards-container"></div>
+      </div>
+    </div>
+    <div id="places-content" class="mode-content hidden">
+      <div class="floating-glass-panel animate-float-in">
+        <div class="explore-header-row">
+          <span class="explore-title">Saved Places</span>
+          <button class="refresh-btn" id="refresh-places" title="Refresh Places"></button>
+        </div>
+        <button id="add-place-btn" class="add-place-inline-btn btn-spatial-primary neon-blue-glow">Save Current Location</button>
+        <div id="places-cards" class="places-cards-container"></div>
+      </div>
+    </div>
+  </div>
+  <div id="add-place-popup" class="modal-overlay hidden">
+    <div class="floating-glass-panel modal-content animate-float-in">
+      <h3 class="modal-title">Save This Location</h3>
+      <label for="place-name" class="form-label">Location Name</label>
+      <input id="place-name" type="text" placeholder="e.g., Favorite Coffee Shop" class="form-input">
+      <div class="modal-actions">
+        <button id="cancel-add" class="btn-spatial-secondary">Cancel</button>
+        <button id="confirm-add" class="btn-spatial-primary">Save Location</button>
+      </div>
+    </div>
+  </div>
+</div>
+<button id="floating-search-icon" class="legacy-hidden" aria-label="Open search"></button>
+<div id="expandable-search-container" class="legacy-hidden"></div>

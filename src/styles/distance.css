@@ -1,0 +1,207 @@
+/* Distance Calculator UI - iOS 26 Crystal Clear Glass */
+#distance-calculator-ui {
+  position: fixed;
+  top: 170px;
+  left: 50%;
+  transform: translateX(-50%);
+  
+  /* iOS 26 Crystal Clear Frosted Glass */
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.22) 0%, 
+    rgba(255, 255, 255, 0.15) 100%);
+  backdrop-filter: blur(40px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.1);
+  
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 22px;
+  padding: 18px 32px;
+  
+  /* Crystal clear layered shadows */
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 40px rgba(255, 255, 255, 0.1);
+  
+  display: none;
+  z-index: 850;
+  min-width: 180px;
+  
+  /* Smooth transitions */
+  transition: all 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* Proper positioning */
+  overflow: hidden;
+}
+
+#distance-calculator-ui,
+#distance-calculator-ui * {
+  color: #ffffff !important;
+}
+
+#distance-calculator-ui svg {
+  stroke: #ffffff !important;
+  fill: none;
+}
+
+#distance-calculator-ui svg[fill="currentColor"] {
+  fill: #ffffff !important;
+}
+
+
+/* Inner container for perfect centering */
+#distance-calculator-ui > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+
+/* Animated shine overlay */
+#distance-calculator-ui::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.15) 50%,
+    transparent 80%
+  );
+  animation: distanceShine 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes distanceShine {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  50% { transform: translate(50%, 50%) rotate(180deg); }
+}
+
+#distance-calculator-ui.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: slideUpFadeIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes slideUpFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.distance-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.distance-value {
+  font-size: 32px;
+  font-weight: 700;
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-feature-settings: 'tnum' 1;
+  
+  /* Crystal clear bright text */
+  color: rgba(255, 255, 255, 1);
+  
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  letter-spacing: -0.5px;
+  
+  /* Luminous glow */
+  text-shadow: 
+    0 2px 8px rgba(59, 130, 246, 0.4),
+    0 0 20px rgba(255, 255, 255, 0.3);
+}
+
+/* Pulsing animation when active */
+@keyframes distancePulse {
+  0%, 100% {
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 0 40px rgba(255, 255, 255, 0.08);
+  }
+  50% {
+    box-shadow: 
+      0 8px 40px rgba(59, 130, 246, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      inset 0 0 50px rgba(255, 255, 255, 0.12);
+  }
+}
+
+#distance-calculator-ui.active {
+  animation: slideUpFadeIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55),
+             distancePulse 2s ease-in-out infinite 0.4s;
+}
+
+/* Hover effect for interactivity */
+#distance-calculator-ui:hover {
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.28) 0%, 
+    rgba(255, 255, 255, 0.2) 100%);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateX(-50%) translateY(-3px);
+  box-shadow: 
+    0 12px 40px rgba(0, 0, 0, 0.15),
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 0 60px rgba(255, 255, 255, 0.12);
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  #distance-calculator-ui {
+    min-width: 160px;
+    padding: 14px 24px;
+    border-radius: 18px;
+  }
+  
+  .distance-text {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  
+  .distance-value {
+    font-size: 24px;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  #distance-calculator-ui:hover {
+    transform: translateX(-50%);
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  #distance-calculator-ui {
+    transition: none;
+  }
+  
+  #distance-calculator-ui::before {
+    animation: none;
+  }
+}
